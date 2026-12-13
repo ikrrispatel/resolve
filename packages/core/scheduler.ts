@@ -1,5 +1,5 @@
 export type WorkflowJob<T>={id:string;run:(signal:AbortSignal)=>Promise<T>};
-/** Bounded, fair in-process workers. Durable events make queued/running jobs restartable. */
+/** Bounded, fair in-process workers. The API requeues only checkpointed, pre-settlement jobs on restart. */
 export class WorkflowScheduler {
  private active=0;private queue:WorkflowJob<unknown>[]=[];private stopped=false;
  constructor(private readonly concurrency=4){if(!Number.isInteger(concurrency)||concurrency<1)throw Error('INVALID_CONCURRENCY');}

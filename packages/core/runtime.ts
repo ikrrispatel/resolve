@@ -11,7 +11,7 @@ export class ResolutionLadder {
  async resolve(input:ResolutionContract,manifests:ResolverManifest[],network:'sandbox'|'mainnet',emit:Emit,strategy:Strategy='RESOLVE'){
  const contract=ResolutionContractSchema.parse(input);if(this.used.has(contract.id))throw Error('DUPLICATE_CONTRACT');this.used.add(contract.id);
  const start=Date.now();let spent=0;const attempts:ResolverAttempt[]=[];let receipt:ResolutionReceipt|undefined;
- emit('CONTRACT_CREATED',{contractId:contract.id,budget:contract.budget,kind:contract.success.kind,requiredState:contract.requiredState});
+ emit('CONTRACT_CREATED',{contractId:contract.id,contract,budget:contract.budget,kind:contract.success.kind,requiredState:contract.requiredState});
  const ladder=plan(contract,manifests,spent,contract.deadlineMs,network,strategy);
  for(const resolver of ladder){
  const left=contract.deadlineMs-(Date.now()-start);const guard=authorize(resolver.quotedPriceUsd,spent,contract.budget.maxAttempt,contract.budget.maxTotal);

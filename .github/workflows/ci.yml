@@ -15,5 +15,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test -- --coverage
       - run: npm run build
+      - run: npm run benchmark
+      - run: npm audit --audit-level=high
       - uses: gitleaks/gitleaks-action@v2
         env: {GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'}
+      - uses: semgrep/semgrep-action@v1
+        with: {config: p/typescript}
+      - uses: aquasecurity/trivy-action@0.28.0
+        with: {scan-type: fs, scan-ref: ., scanners: vuln,secret,misconfig, exit-code: '1', severity: CRITICAL,HIGH}
