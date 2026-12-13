@@ -22,4 +22,4 @@ jobs:
       - uses: semgrep/semgrep-action@v1
         with: {config: p/typescript}
       - uses: aquasecurity/trivy-action@v0.36.0
-        with: {scan-type: fs, scan-ref: ., scanners: vuln,secret,misconfig, exit-code: '1', severity: CRITICAL,HIGH}
+        with: {scan-type: fs, scan-ref: ., scanners: 'vuln,secret,misconfig', exit-code: '1', severity: 'CRITICAL,HIGH'}
