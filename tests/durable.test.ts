@@ -1,0 +1,12 @@
+import {afterEach,it,expect} from 'vitest';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {EventStore} from '../packages/core/events';
+import {WorkflowScheduler} from '../packages/core/scheduler';
+import {defaultCatalog} from '../packages/resolvers/providerCatalog';
+let dirs:string[]=[];afterEach(()=>{for(const d of dirs)rmSync(d,{recursive:true,force:true});dirs=[];});
+it('reconstructs an append-only event tape after process restart',()=>{const d=mkdtempSync(join(tmpdir(),'resolve-'));dirs.push(d);const a=new EventStore({directory:d});a.create('run-1');a.emit('run-1','EXCEPTION_CREATED',{type:'POLICY_CONFLICT'});a.emit('run-1','ABSTAINED',{reason:'test'});const b=new EventStore({directory:d});expect(b.read('run-1')?.map(e=>e.sequence)).toEqual([0,1]);});
+it('enforces optimistic event sequence checks',()=>{const d=mkdtempSync(join(tmpdir(),'resolve-'));dirs.push(d);const s=new EventStore({directory:d});s.create('run-1');s.emit('run-1','ABSTAINED',{},0);expect(()=>s.emit('run-1','ABSTAINED',{},0)).toThrow('CONCURRENT_MODIFICATION');});
+it('runs independent jobs concurrently within a bounded worker pool',async()=>{const s=new WorkflowScheduler(2);let running=0,max=0;const work=()=>s.submit({id:String(Math.random()),run:async()=>{running++;max=Math.max(max,running);await new Promise(r=>setTimeout(r,10));running--;}});await Promise.all([work(),work(),work(),work()]);expect(max).toBe(2);});
+it('reports catalog readiness from registered provider state',()=>{const c=defaultCatalog();expect(c.ready()).toBe(true);c.setHealth('policy-verifier',false);expect(c.eligible('policy')).toHaveLength(0);});

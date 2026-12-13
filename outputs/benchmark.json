@@ -3,7 +3,7 @@
   "paymentExecuted": false,
   "receiptsIssued": 0,
   "claims": "Measured validator outcomes on shared synthetic fixtures; costs are hypothetical catalog/local quotes. No settlement or agent-resume proof.",
-  "createdAt": "2026-09-30T20:46:15.689Z",
+  "createdAt": "2026-12-13T17:06:02.853Z",
   "results": [
     {
       "strategy": "CHEAPEST_ONLY",
@@ -21,7 +21,7 @@
       },
       "unverifiedResumes": 0,
       "resumes": 0,
-      "evaluationLatencyMs": 1.922083999999984,
+      "evaluationLatencyMs": 1.3519159999999886,
       "cases": [
         {
           "id": "synthetic-0",
@@ -631,7 +631,7 @@
       },
       "unverifiedResumes": 0,
       "resumes": 0,
-      "evaluationLatencyMs": 0.2861249999999984,
+      "evaluationLatencyMs": 0.14270800000001316,
       "cases": [
         {
           "id": "synthetic-0",
@@ -1242,7 +1242,7 @@
       },
       "unverifiedResumes": 0,
       "resumes": 0,
-      "evaluationLatencyMs": 0.24891700000000583,
+      "evaluationLatencyMs": 0.09733400000000358,
       "cases": [
         {
           "id": "synthetic-0",

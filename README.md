@@ -43,6 +43,12 @@ Payments above are **sandbox settlements**. The policy resolver is deterministic
 
 The web demo follows backend SSE events. **Replay observed run** replays its event tape without another payment or model call. **Reset demo** clears presentation state, not payment history.
 
+## V2 runtime modernization
+
+The API persists an append-only event log under `RESOLVE_DATA_DIR` (default `.resolve-data`), reconstructs tapes on restart, and rejects sequence conflicts. A bounded scheduler (`RESOLVE_WORKERS`, default 4) runs independent workflows concurrently with queue backpressure. `/api/catalog` exposes versioned provider capabilities and health; `/api/health` derives readiness from that catalog.
+
+Local runs default to a clearly labeled idempotent settlement double: it produces deterministic transaction identifiers and never moves external funds. Set `RESOLVE_EXTERNAL_SETTLEMENT=1` only when the sandbox RPC and x402 integration are intentionally available. Receipt verification remains mandatory in both modes.
+
 ## Results
 
 All three strategies evaluate the same **44 deterministic fixtures**. “Verified” here means passing the deterministic validator, not completion of a paid agent task.
@@ -106,7 +112,7 @@ For the web interface and live agent, copy `.env.example` to `.env` and set `OPE
 npm run dev
 ```
 
-Open `/demo` or `/benchmark` on the local web server at port **3000**; the API uses port **4310**. Only one web demo run is active at a time. Add `-- --agent` to a demo command for the real OpenAI pause/resume path, or `-- --verbose` for full event details.
+Open `/demo` or `/benchmark` on the local web server at port **3000**; the API uses port **4310**. Multiple API workflows may run concurrently. Add `-- --agent` to a demo command for the real OpenAI pause/resume path, or `-- --verbose` for full event details.
 
 ```sh
 npm test
@@ -146,7 +152,7 @@ Design sources, in priority order: [AI_RULES](docs/AI_RULES.md), [PRD](docs/PRD.
 - Authenticity detection from deterministic evidence fixtures.
 - Real-world provider economics from the validation-only benchmark.
 
-Live runs depend on hosted sandbox and OpenAI availability. Run state is process-local and disappears on restart; SQLite is deferred. Receipts are internal records, not externally authenticated credentials for arbitrary clients. Production access controls and a deployed marketplace are outside this prototype.
+Live external runs depend on hosted sandbox and OpenAI availability. The default local event log is single-host persistence, not replicated production storage. Receipts are internal records, not externally authenticated credentials for arbitrary clients. Production access controls and a deployed marketplace are outside this portfolio implementation.
 
 ## License
 
